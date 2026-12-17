@@ -4,6 +4,7 @@ const domainNameEl = document.getElementById('domainName');
 const toggleBtn = document.getElementById('toggleBtn');
 const toggleStateEl = document.getElementById('toggleState');
 const forcePasteBtn = document.getElementById('forcePasteBtn');
+const assistantBtn = document.getElementById('assistantBtn');
 
 let activeTab = null;
 let activeHostname = null;
@@ -89,6 +90,20 @@ forcePasteBtn.addEventListener('click', async () => {
     text: text || null,
   });
 
+  window.close();
+});
+
+assistantBtn.addEventListener('click', () => {
+  if (activeTab && chrome.sidePanel && typeof chrome.sidePanel.open === 'function') {
+    chrome.sidePanel.open({ windowId: activeTab.windowId }).catch(() => {});
+  }
+  if (activeTab) {
+    chrome.runtime.sendMessage({
+      type: 'POPUP_OPEN_SIDEPANEL',
+      tabId: activeTab.id,
+      windowId: activeTab.windowId,
+    });
+  }
   window.close();
 });
 

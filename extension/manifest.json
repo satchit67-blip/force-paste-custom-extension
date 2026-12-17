@@ -1,15 +1,22 @@
 {
   "manifest_version": 3,
   "name": "Allow Copy & Force Paste",
-  "version": "1.0.0",
-  "description": "Free, open-source Manifest V3 extension to re-enable copy/paste and force paste into standard inputs and code editors.",
+  "version": "1.1.0",
+  "description": "Free, open-source Manifest V3 extension to re-enable copy/paste, force paste into inputs and code editors, and ask an AI side panel about your screen.",
   "permissions": [
     "storage",
     "activeTab",
     "scripting",
     "contextMenus",
-    "clipboardRead"
+    "clipboardRead",
+    "sidePanel"
   ],
+  "host_permissions": [
+    "https://generativelanguage.googleapis.com/*"
+  ],
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
   "background": {
     "service_worker": "background.js"
   },
@@ -50,6 +57,12 @@
         "mac": "Alt+Shift+D"
       },
       "description": "Force Paste clipboard text into active editor or input"
+    },
+    "open-ai-sidepanel": {
+      "suggested_key": {
+        "default": "Alt+5"
+      },
+      "description": "Capture screen & open AI side chatbot"
     }
   }
 }

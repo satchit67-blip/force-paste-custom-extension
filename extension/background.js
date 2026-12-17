@@ -1,4 +1,5 @@
 const STORAGE_KEY_DOMAINS = 'enabledDomains';
+const STORAGE_KEY_CAPTURE = 'latestScreenCapture';
 
 function extractHostname(url) {
   if (!url) return null;
@@ -109,12 +110,49 @@ async function dispatchForcePaste(tabId, providedText = null, frameId = undefine
   }
 }
 
+async function captureVisibleTabPayload(tab) {
+  if (!tab || typeof tab.windowId !== 'number') {
+    return { ok: false, error: 'No active tab window available' };
+  }
+
+  try {
+    const dataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, {
+      format: 'png',
+    });
+    const capture = {
+      dataUrl,
+      title: tab.title || 'Current Tab',
+      url: tab.url || '',
+      hostname: extractHostname(tab.url) || 'browser-tab',
+      capturedAt: Date.now(),
+    };
+    await chrome.storage.local.set({ [STORAGE_KEY_CAPTURE]: capture });
+    chrome.runtime
+      .sendMessage({ type: 'SIDEPANEL_CAPTURE_UPDATED', capture })
+      .catch(() => {});
+    return { ok: true, capture };
+  } catch (err) {
+    const errorMsg =
+      err?.message || 'Press Alt+5 on the target tab to grant capture access.';
+    chrome.runtime
+      .sendMessage({ type: 'SIDEPANEL_CAPTURE_ERROR', error: errorMsg })
+      .catch(() => {});
+    return { ok: false, error: errorMsg };
+  }
+}
+
 function setupContextMenu() {
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
       id: 'force-paste',
       title: 'Force Paste',
       contexts: ['editable', 'page', 'selection', 'frame'],
+    });
+
+    chrome.contextMenus.create({
+      id: 'open-ai-sidepanel',
+      title: 'Ask Screen Assistant',
+      contexts: ['page', 'selection', 'image'],
     });
   });
 }
@@ -160,16 +198,55 @@ chrome.storage.onChanged.addListener(async (changes, areaName) => {
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (!tab?.id) return;
+
   if (info.menuItemId === 'force-paste') {
     await dispatchForcePaste(tab.id, null, info.frameId);
+    return;
+  }
+
+  if (info.menuItemId === 'open-ai-sidepanel') {
+    if (typeof tab.windowId === 'number') {
+      chrome.sidePanel.open({ windowId: tab.windowId }).catch(() => {});
+    }
+    await captureVisibleTabPayload(tab);
   }
 });
 
-chrome.commands.onCommand.addListener(async (command) => {
-  if (command !== 'force-paste') return;
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.id) return;
-  await dispatchForcePaste(tab.id);
+chrome.commands.onCommand.addListener(async (command, tab) => {
+  if (command === 'open-ai-sidepanel') {
+    // Open side panel immediately while user gesture is active
+    let targetTab = tab;
+    if (targetTab && typeof targetTab.windowId === 'number') {
+      chrome.sidePanel.open({ windowId: targetTab.windowId }).catch(() => {});
+    } else {
+      const [activeTab] = await chrome.tabs.query({
+        active: true,
+        currentWindow: true,
+      });
+      targetTab = activeTab;
+      if (targetTab && typeof targetTab.windowId === 'number') {
+        chrome.sidePanel.open({ windowId: targetTab.windowId }).catch(() => {});
+      }
+    }
+
+    if (targetTab) {
+      await captureVisibleTabPayload(targetTab);
+    }
+    return;
+  }
+
+  if (command === 'force-paste') {
+    let targetTab = tab;
+    if (!targetTab?.id) {
+      const [activeTab] = await chrome.tabs.query({
+        active: true,
+        currentWindow: true,
+      });
+      targetTab = activeTab;
+    }
+    if (!targetTab?.id) return;
+    await dispatchForcePaste(targetTab.id);
+  }
 });
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
@@ -215,6 +292,57 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
         message.tabId,
         message.text ?? null
       );
+      sendResponse(result);
+    })();
+    return true;
+  }
+
+  if (message?.type === 'SIDEPANEL_CAPTURE_SCREEN') {
+    (async () => {
+      const [tab] = await chrome.tabs.query({
+        active: true,
+        currentWindow: true,
+      });
+      const result = await captureVisibleTabPayload(tab);
+      sendResponse(result);
+    })();
+    return true;
+  }
+
+  if (message?.type === 'SIDEPANEL_FORCE_PASTE') {
+    (async () => {
+      const [tab] = await chrome.tabs.query({
+        active: true,
+        currentWindow: true,
+      });
+      if (!tab?.id) {
+        sendResponse({ ok: false, error: 'No active tab found' });
+        return;
+      }
+      const result = await dispatchForcePaste(tab.id, message.text ?? null);
+      sendResponse(result);
+    })();
+    return true;
+  }
+
+  if (message?.type === 'POPUP_OPEN_SIDEPANEL') {
+    (async () => {
+      const tab = message.tabId
+        ? await chrome.tabs.get(message.tabId).catch(() => null)
+        : null;
+      const targetTab =
+        tab ||
+        (
+          await chrome.tabs.query({
+            active: true,
+            currentWindow: true,
+          })
+        )[0];
+      if (!targetTab) {
+        sendResponse({ ok: false, error: 'No active tab found' });
+        return;
+      }
+      const result = await captureVisibleTabPayload(targetTab);
       sendResponse(result);
     })();
     return true;

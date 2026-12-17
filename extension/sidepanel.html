@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Screen Assistant</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <div class="panel">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="title">Screen Assistant</h1>
+          <kbd class="hotkey">Alt+5</kbd>
+        </div>
+        <div class="topbar-actions">
+          <button id="recaptureBtn" type="button" class="icon-btn" title="Capture active tab">
+            Capture
+          </button>
+          <button id="clearChatBtn" type="button" class="icon-btn" title="Clear conversation">
+            Clear
+          </button>
+          <button id="settingsBtn" type="button" class="icon-btn" title="Gemini API Key settings">
+            Settings
+          </button>
+        </div>
+      </header>
+
+      <section id="settingsDrawer" class="settings-drawer hidden">
+        <label for="apiKeyInput" class="settings-label">Gemini API Key (saved locally in Chrome)</label>
+        <div class="settings-row">
+          <input
+            id="apiKeyInput"
+            type="password"
+            autocomplete="off"
+            class="settings-input"
+            placeholder="AIza..."
+          />
+          <button id="saveApiKeyBtn" type="button" class="btn-white-sm">Save</button>
+        </div>
+      </section>
+
+      <section class="capture-card">
+        <div id="captureEmpty" class="capture-empty">
+          <span>No screen captured yet. Press <kbd class="inline-kbd">Alt+5</kbd> on any tab or click Capture.</span>
+        </div>
+        <div id="captureReady" class="capture-ready hidden">
+          <button id="thumbToggleBtn" type="button" class="thumb-wrap" title="Click to expand or collapse">
+            <img id="captureThumb" alt="Captured active tab preview" class="capture-thumb" />
+          </button>
+          <div class="capture-meta">
+            <div id="captureTitle" class="capture-title">Current Tab</div>
+            <div id="captureHost" class="capture-host"></div>
+          </div>
+          <button id="dismissCaptureBtn" type="button" class="dismiss-btn" title="Detach screenshot">
+            Remove
+          </button>
+        </div>
+      </section>
+
+      <section class="quick-prompts" aria-label="Quick prompts">
+        <button type="button" class="prompt-btn" data-prompt="Explain what is on this screen clearly.">
+          Explain screen
+        </button>
+        <button type="button" class="prompt-btn" data-prompt="Summarize the key points visible on this screen.">
+          Summarize
+        </button>
+        <button type="button" class="prompt-btn" data-prompt="Extract any code or text shown on this screen cleanly.">
+          Extract code
+        </button>
+        <button type="button" class="prompt-btn" data-prompt="Identify any errors or issues shown on this screen and suggest a fix.">
+          Debug error
+        </button>
+      </section>
+
+      <main id="chatThread" class="chat-thread" aria-live="polite">
+        <div class="empty-chat">
+          Ask anything about the captured screen. Replies can be copied or inserted directly into the active editor using Force Paste.
+        </div>
+      </main>
+
+      <form id="chatForm" class="composer">
+        <textarea
+          id="promptInput"
+          rows="2"
+          placeholder="Ask about this screen..."
+          class="composer-input"
+        ></textarea>
+        <button id="sendBtn" type="submit" class="send-btn">Send</button>
+      </form>
+    </div>
+
+    <script src="sidepanel.js"></script>
+  </body>
+</html>
