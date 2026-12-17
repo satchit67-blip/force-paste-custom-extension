@@ -1,0 +1,6 @@
+{
+  "name": "Allow Copy & Force Paste — MV3 Extension",
+  "description": "Free, open-source Manifest V3 Chrome extension to unblock copy/paste and force paste into standard inputs and code editors.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

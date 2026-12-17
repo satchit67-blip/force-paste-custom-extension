@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Allow Copy &amp; Force Paste</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <header class="header">
+        <h1 class="title">Allow Copy &amp; Force Paste</h1>
+        <p id="domainName" class="domain" title="Loading...">Loading...</p>
+      </header>
+
+      <button id="toggleBtn" type="button" class="btn btn-toggle" aria-pressed="false">
+        <span id="toggleLabel">Allow Copy</span>
+        <span id="toggleState" class="toggle-state">OFF</span>
+      </button>
+
+      <button id="forcePasteBtn" type="button" class="btn btn-action">
+        <span>Force Paste</span>
+        <kbd class="hotkey">Alt+Shift+D</kbd>
+      </button>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>
