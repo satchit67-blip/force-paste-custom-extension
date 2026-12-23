@@ -4,7 +4,7 @@ A lightweight, free, open-source **Manifest V3** Chrome extension that unblocks 
 
 ## Features
 - **Instant Per-Domain Toggle:** Click the icon to turn unblocking ON or OFF for the current website immediately (no page refresh needed).
-- **One-Shortcut Force Paste (`Alt+Shift+V`):** Pastes clipboard text all at once in under a second—works on standard text fields, rich-text editors, and modern code editors.
+- **One-Shortcut Force Paste (`Alt+Shift+D`):** Pastes clipboard text all at once in under a second—works on standard text fields, rich-text editors, and modern code editors.
 - **Right-Click Menu:** Also includes a `Force Paste` option in the browser context menu.
 - **Visual Confirmation:** Shows a subtle `✓ Pasted` toast in the bottom-right corner for 2 seconds.
 - **Minimal UI:** Clean wine-maroon and white popup with no bloat or extra modes.
@@ -21,7 +21,7 @@ A lightweight, free, open-source **Manifest V3** Chrome extension that unblocks 
 ## Usage
 1. Open a website where copying or pasting is blocked.
 2. Click the extension icon and toggle it **ON** for that domain.
-3. Copy any text or code, click into the target field/editor, and press **`Alt+Shift+V`** (or right-click → **Force Paste**).
+3. Copy any text or code, click into the target field/editor, and press **`Alt+Shift+D`** (or right-click → **Force Paste**).
 
 *Tip: If `Alt+Shift+V` doesn't trigger, check `chrome://extensions/shortcuts` to verify the keybinding isn't conflicting with another app or extension.*
 
